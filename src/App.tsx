@@ -50,11 +50,20 @@ export default function App() {
     engineRef.current?.setPlaying(playing);
   }, [playing]);
 
-  // Highlight the section crossing the middle of the viewport.
+  // Highlight the section crossing the middle of the viewport. The page is
+  // short enough that the last sections may never reach the middle, so at the
+  // very bottom the last one wins.
   useEffect(() => {
+    let middle = '';
+    const last = SECTIONS[SECTIONS.length - 1].id;
+    const update = () => {
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      setActive(atEnd ? last : middle);
+    };
     const io = new IntersectionObserver(
       entries => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+        for (const e of entries) if (e.isIntersecting) middle = e.target.id;
+        update();
       },
       { rootMargin: '-45% 0px -50% 0px' },
     );
@@ -64,7 +73,11 @@ export default function App() {
     });
     const top = document.querySelector('.cover');
     if (top) io.observe(top);
-    return () => io.disconnect();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener('scroll', update);
+    };
   }, []);
 
   // Sections fade up as they enter, once.

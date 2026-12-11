@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { site } from '../content';
-import { plain, Txt } from './Txt';
+import { Txt } from './Txt';
 
 export type StageRefs = {
   stage: HTMLDivElement | null;
@@ -16,21 +16,40 @@ export type StageRefs = {
   cue: HTMLDivElement | null;
 };
 
-/** Paper label printed on the record, with text running around it. */
+/** A clockwise circle of radius r starting at 9 o'clock, or at 12 o'clock when fromTop. */
+const ring = (r: number, fromTop = false) =>
+  fromTop
+    ? `M100,100 m0,-${r} a${r},${r} 0 1,1 0,${r * 2} a${r},${r} 0 1,1 0,-${r * 2}`
+    : `M100,100 m-${r},0 a${r},${r} 0 1,1 ${r * 2},0 a${r},${r} 0 1,1 -${r * 2},0`;
+
+/**
+ * Paper label printed on the record. The track list runs clockwise around it,
+ * one track per quarter: 1 and 3 on the outer ring (top, bottom), 2 and 4 on
+ * the inner ring (right, left).
+ */
 function Sticker() {
+  const numbered = site.tracks.map((t, i) => ({ ...t, no: i + 1 }));
+  const rings = [numbered.filter((_, i) => i % 2 === 0), numbered.filter((_, i) => i % 2 === 1)];
   return (
     <svg className="sticker" viewBox="0 0 200 200" aria-hidden="true">
       <defs>
-        <path id="ring" d="M100,100 m-79,0 a79,79 0 1,1 158,0 a79,79 0 1,1 -158,0" />
+        <path id="ring-0" d={ring(83)} />
+        <path id="ring-1" d={ring(71, true)} />
       </defs>
       <circle cx="100" cy="100" r="99" className="sticker-paper" />
       <circle cx="100" cy="100" r="93" className="sticker-line" />
-      <circle cx="100" cy="100" r="67" className="sticker-line thin" />
-      <text className="sticker-text">
-        <textPath href="#ring" startOffset="0" textLength={2 * Math.PI * 79 - 6} lengthAdjust="spacing">
-          {plain(site.labelRing)} ·
-        </textPath>
-      </text>
+      <circle cx="100" cy="100" r="66" className="sticker-line thin" />
+      {rings.map((tracks, ri) => (
+        <text key={ri} className="sticker-text">
+          {tracks.map((t, ti) => (
+            <textPath key={ti} href={`#ring-${ri}`} startOffset={`${25 + ti * 50}%`} textAnchor="middle">
+              <tspan className="sticker-no">{t.no}</tspan>
+              <tspan className="sticker-title" dx="3">{t.title}</tspan>
+              <tspan dx="2">— {t.artist}</tspan>
+            </textPath>
+          ))}
+        </text>
+      ))}
     </svg>
   );
 }
@@ -63,12 +82,12 @@ export const Stage = forwardRef<StageRefs>(function Stage(_, ref) {
       </div>
 
       <div className="hero-note" ref={set('heroNote')}>
-        <span className="caps kicker">{site.heroKicker}</span>
+        <span className="caps kicker">Now playing</span>
         <p>
-          <Txt>{site.heroLine}</Txt>
+          <Txt>{site.intro}</Txt>
         </p>
         <span className="hero-meaning">
-          <Txt>{site.vinylMeaning}</Txt>
+          {site.tracks[0].title} — {site.tracks[0].artist}
         </span>
       </div>
 

@@ -20,5 +20,3 @@ export function Txt({ children }: { children: string }) {
     </>
   );
 }
-
-export const plain = (s: string) => s.replace(/[[\]]/g, '');

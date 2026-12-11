@@ -5,8 +5,8 @@
  * so changing a value here changes it everywhere.
  *
  * Contrast (WCAG 2.x, checked against `paper`, the main background):
- *   ink 10.6:1 · inkSoft 5.6:1 · sageDeep 5.3:1 (links) · inkSoft on sand 4.8:1
- *   onDark on vinyl 16.4:1 · linen on sageDeep 5.9:1 (button)
+ *   ink 14.2:1 · inkSoft 8.5:1 · sageDeep 7.5:1 (links) · inkSoft on sand 7.3:1
+ *   onDark on vinyl 16.4:1 · linen on sageDeep 8.3:1 (button)
  *   linen on earth 4.2:1: only used for the large bold label wordmark (≥3:1).
  */
 export const palette = {
@@ -19,9 +19,9 @@ export const palette = {
   /** Hairlines and dividers. */
   line: '#D2C6B2',
   /** Primary text. */
-  ink: '#3A322A',
+  ink: '#221C16',
   /** Secondary text. */
-  inkSoft: '#675B4D',
+  inkSoft: '#4A4036',
   /** Centre label of the record. */
   earth: '#8A7356',
   /** Paper label printed on the record, faintly green. */
@@ -29,7 +29,7 @@ export const palette = {
   /** Green accents: decorative details. */
   sage: '#9CA88A',
   /** Green accents: links, buttons and small text that must stay readable. */
-  sageDeep: '#56654A',
+  sageDeep: '#3F4E35',
   /** The vinyl itself and the table it sits on. */
   vinyl: '#1C1915',
   deck: '#D8CEBC',

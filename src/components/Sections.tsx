@@ -1,15 +1,11 @@
-import { about, contact, experience, projects, site, skills } from '../content';
+import { about, contact, experience, footer, projects, site } from '../content';
 import { Txt } from './Txt';
 
 export const SECTIONS = [
-  { id: 'about', label: 'About' },
-  { id: 'projects', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
-  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
   { id: 'contact', label: 'Contact' },
 ] as const;
-
-const num = (i: number) => String(i + 1).padStart(2, '0');
 
 function Ext() {
   return (
@@ -19,185 +15,83 @@ function Ext() {
   );
 }
 
-function Head({ index, title, id }: { index: number; title: string; id: string }) {
-  return (
-    <header className="liner-head">
-      <span className="caps crumb">
-        {num(index)} · Side {index < 3 ? 'A' : 'B'}
-      </span>
-      <h2 id={`${id}-h`}>{title}</h2>
-    </header>
-  );
-}
+const external = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
 export function Sections() {
   return (
     <>
       <section className="cover liner" aria-labelledby="name">
-        <span className="caps crumb">Portfolio · {new Date().getFullYear()}</span>
         <h1 id="name">{site.name}</h1>
-        <p className="lede">{site.role}</p>
-        <p className="cover-line">
-          <Txt>{site.heroLine}</Txt>
+        <p className="lede">
+          <Txt>{site.intro}</Txt>
         </p>
-        <p className="cover-meaning">
-          <Txt>{site.vinylMeaning}</Txt>
-        </p>
-      </section>
-
-      <section id="about" className="liner" aria-labelledby="about-h">
-        <Head id="about" index={0} title={about.title} />
-        <div className="about-intro">
-          <figure className="photo">
-            {about.photo ? (
-              <img src={about.photo} alt={`Portrait of ${site.name}`} />
-            ) : (
-              <figcaption>
-                <Txt>{about.photoPlaceholder}</Txt>
-              </figcaption>
-            )}
-          </figure>
-          <p className="lede">
-            <Txt>{about.lede}</Txt>
-          </p>
-        </div>
-        {about.paragraphs.map((p, i) => (
+        {about.map((p, i) => (
           <p key={i}>
             <Txt>{p}</Txt>
           </p>
         ))}
-        <dl className="facts">
-          {about.facts.map(f => (
-            <div key={f.label}>
-              <dt className="caps">{f.label}</dt>
-              <dd>
-                <Txt>{f.value}</Txt>
-              </dd>
-            </div>
-          ))}
-        </dl>
       </section>
-
-      {projects.length > 0 && (
-        <section id="projects" className="liner" aria-labelledby="projects-h">
-          <Head id="projects" index={1} title="Projects" />
-          <p className="caps side-note">Side A · Selected work</p>
-          <ol className="tracks">
-            {projects.map((p, i) => (
-              <li key={i} className="track">
-                <span className="caps no">A{i + 1}</span>
-                <div className="track-main">
-                  <div className="track-top">
-                    <h3>
-                      <Txt>{p.title}</Txt>
-                    </h3>
-                  </div>
-                  <p className="track-summary">
-                    <Txt>{p.summary}</Txt>
-                  </p>
-                  <ul className="points">
-                    {p.points.map((pt, j) => (
-                      <li key={j}>
-                        <Txt>{pt}</Txt>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="track-foot">
-                    <ul className="stack" aria-label="Built with">
-                      {p.stack.map(s => (
-                        <li key={s}>
-                          <Txt>{s}</Txt>
-                        </li>
-                      ))}
-                    </ul>
-                    {p.links.length > 0 && (
-                      <span className="track-links">
-                        {p.links.map(l => (
-                          <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">
-                            {l.label}
-                            <Ext />
-                          </a>
-                        ))}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
 
       {experience.length > 0 && (
         <section id="experience" className="liner" aria-labelledby="experience-h">
-          <Head id="experience" index={2} title="Experience" />
-          <ol className="roles">
+          <h2 id="experience-h">Experience</h2>
+          <ol className="rows">
             {experience.map((r, i) => (
-              <li key={i} className="role">
-                <span className="caps when">
-                  <Txt>{r.dates}</Txt>
+              <li key={i} className="row">
+                <span className="row-name">
+                  <Txt>{r.org}</Txt>
                 </span>
-                <div>
-                  <h3>
-                    <Txt>{r.role}</Txt>
-                  </h3>
-                  <p className="org">
-                    <Txt>{r.org}</Txt> · <Txt>{r.location}</Txt>
-                  </p>
-                  <ul className="points">
-                    {r.points.map((pt, j) => (
-                      <li key={j}>
-                        <Txt>{pt}</Txt>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <span className="row-desc">
+                  <Txt>{r.team}</Txt>
+                </span>
+                <span className="row-when">
+                  <Txt>{r.when}</Txt>
+                </span>
               </li>
             ))}
           </ol>
         </section>
       )}
 
-      {skills.length > 0 && (
-        <section id="skills" className="liner" aria-labelledby="skills-h">
-          <Head id="skills" index={3} title="Skills" />
-          <div className="skills">
-            {skills.map(g => (
-              <div key={g.label} className="skill-group">
-                <h3 className="caps">{g.label}</h3>
-                <ul>
-                  {g.items.map(s => (
-                    <li key={s}>
-                      <Txt>{s}</Txt>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+      {projects.length > 0 && (
+        <section id="projects" className="liner" aria-labelledby="projects-h">
+          <h2 id="projects-h">Projects</h2>
+          <ol className="rows">
+            {projects.map((p, i) => (
+              <li key={i} className="row">
+                {p.href ? (
+                  <a className="row-name" href={p.href} {...external(p.href)}>
+                    <Txt>{p.title}</Txt>
+                    <Ext />
+                  </a>
+                ) : (
+                  <span className="row-name">
+                    <Txt>{p.title}</Txt>
+                  </span>
+                )}
+                <span className="row-desc">
+                  <Txt>{p.summary}</Txt>
+                </span>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
       )}
 
       <section id="contact" className="liner" aria-labelledby="contact-h">
-        <Head id="contact" index={4} title={contact.title} />
-        <p className="lede">
-          <Txt>{contact.lede}</Txt>
-        </p>
-        <dl className="facts">
-          {contact.links.map(l => (
-            <div key={l.label}>
-              <dt className="caps">{l.label}</dt>
-              <dd>
-                <a href={l.href} {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                  <Txt>{l.value}</Txt>
-                  {l.href.startsWith('http') && <Ext />}
-                </a>
-              </dd>
-            </div>
+        <h2 id="contact-h">Contact</h2>
+        <ul className="links">
+          {contact.map(l => (
+            <li key={l.label}>
+              <a href={l.href} {...external(l.href)}>
+                {l.label}
+                {l.href.startsWith('http') && <Ext />}
+              </a>
+            </li>
           ))}
-        </dl>
-        <footer className="caps foot">
-          <span>{contact.footer}</span>
+        </ul>
+        <footer className="foot">
+          <span>{footer}</span>
           <a href="#top">Back to the top ↑</a>
         </footer>
       </section>
