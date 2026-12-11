@@ -4,7 +4,7 @@ import { paintDisc } from './disc';
 /*
  * One requestAnimationFrame loop drives the whole stage from native scroll.
  *
- *   scroll px ──► smoothed position (critically damped, frame-rate independent)
+ *   scroll px ──► springy position (underdamped, frame-rate independent)
  *                 ├─ intro progress  → spiral ribbons unwind (canvas)
  *                 ├─ slide progress  → record glides aside, sleeve slides in
  *                 └─ scroll velocity → extra spin, like nudging a platter
@@ -52,9 +52,14 @@ const easeSlide = (t: number) => {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 };
 
-/** Spring stiffness (rad/s) for the smoothed scroll: lower = more glide. */
+/** Spring stiffness (rad/s) for the scroll follower: lower = more glide. */
 const OMEGA_NOTCH = 8.5; // mouse wheel: each ~100px notch eases over ~0.5s
-const OMEGA_CONTINUOUS = 16; // trackpad, touch, scrollbar: light, ~0.12s lag
+const OMEGA_CONTINUOUS = 14; // trackpad, touch, scrollbar: lighter lag
+/**
+ * Damping ratio below 1 lets the motion run slightly past where scrolling
+ * stopped and spring back, like iOS: ~16% overshoot, one soft rebound.
+ */
+const ZETA = 0.5;
 
 const BASE_SPEED = 360 / 18; // deg/s at rest: one turn every 18 s
 const MAX_BOOST = 310;
@@ -65,7 +70,9 @@ export function createEngine(el: StageElements, onPhase?: (open: boolean) => voi
   let reduced = reducedQuery.matches;
   const ribbons = createRibbons(el.ribbons, el.tabs);
   // ?debug exposes the smoothed intro progress for frame-timing checks.
-  const debug = new URLSearchParams(location.search).has('debug') ? ((window as unknown as { __vinyl: { intro: number } }).__vinyl = { intro: 0 }) : null;
+  const debug = new URLSearchParams(location.search).has('debug')
+    ? ((window as unknown as { __vinyl: { intro: number; S: number } }).__vinyl = { intro: 0, S: 0 })
+    : null;
 
   let W = 0, H = 0, mobile = false;
   let D0 = 0, R = 0, introLen = 0, slideLen = 0, band = 0, sleeveW = 0;
@@ -149,24 +156,24 @@ export function createEngine(el: StageElements, onPhase?: (open: boolean) => voi
     lastRawY = y;
     rawVel += (instVel - rawVel) * (1 - Math.exp(-dt * 14));
 
-    // Critically damped spring toward the real scroll position, integrated
-    // exactly so it is frame-rate independent. Unlike a plain lerp its
-    // velocity is continuous: a wheel notch's 100px jump eases in and out
-    // instead of starting at full speed, and back-to-back notches blend into
-    // one glide rather than a stop-start staircase.
+    // Damped spring toward the real scroll position, integrated exactly so
+    // it is frame-rate independent. Its velocity is continuous, so a wheel
+    // notch's 100px jump eases in and back-to-back notches blend into one
+    // glide; being underdamped, it carries a little past the point where
+    // scrolling stops and settles back.
     if (reduced) { S = y; V = 0; }
     else {
       if (t - lastNotch > 400) stiffTarget = OMEGA_CONTINUOUS;
       stiff += (stiffTarget - stiff) * (1 - Math.exp(-dt * 6));
-      const x0 = S - y, w = stiff, k = Math.exp(-w * dt);
-      const c = V + w * x0;
-      S = y + (x0 + c * dt) * k;
-      V = (V - w * c * dt) * k;
+      const w = stiff, a = ZETA * w, wd = w * Math.sqrt(1 - ZETA * ZETA);
+      const x0 = S - y, k = Math.exp(-a * dt), cs = Math.cos(wd * dt), sn = Math.sin(wd * dt);
+      S = y + k * (x0 * cs + ((V + a * x0) / wd) * sn);
+      V = k * (V * cs - ((a * V + w * w * x0) / wd) * sn);
       if (Math.abs(y - S) < 0.2 && Math.abs(V) < 4) { S = y; V = 0; }
     }
 
     const pI = introLen ? clamp(S / introLen) : 1;
-    if (debug) debug.intro = pI;
+    if (debug) { debug.intro = pI; debug.S = S; }
     const pS = slideLen ? clamp((S - introLen) / slideLen) : 1;
     const e = easeSlide(pS);
 
